@@ -559,16 +559,17 @@ h3 {
 }
 
 .lightbox-content p {
-  max-width: 750px;
+   width: 100%;
+   max-width: 1100px;
+   margin: 0 auto;
+   padding: 0 20px;
 
-  margin: 0;
+   color: white;
+   font-size: 17px;
+   line-height: 1.6;
 
-  color: white;
-
-  font-size: 17px;
-  line-height: 1.5;
-
-  flex-shrink: 0;
+   flex-shrink: 0;
+   overflow-wrap: break-word;
 }
 
 /* Close button */
@@ -936,12 +937,13 @@ h3 {
     font-size: 23px;
   }
 
-  .lightbox-content p {
+.lightbox-content p {
+    width: 100%;
+    max-width: 95vw;
+    padding: 0 10px;
     font-size: 15px;
-    line-height: 1.4;
-    max-width: 90vw;
-  }
-
+    line-height: 1.5;
+}
   .lightbox-arrow {
     top: auto;
     bottom: 15px;
