@@ -104,15 +104,14 @@
     data-description="Intended for the forearm."
     loading="lazy">
 
-    <img
-    src="drawing%20things/Charlies_Rat_03.PNG
-  alt="The Rat I drew"
+<img
+    src="drawing%20things/Charlies_Rat_03.PNG"
+    alt="The Rat I drew"
     data-gallery="charlies-rat"
     data-title="The appearance of the tattoo"
     data-description="A closer view of the design."
     loading="lazy"
     hidden>
-
 
   <img
     src="drawing%20things/Haidra_comm2.png"
@@ -206,7 +205,7 @@ The tights were reminiscent of the circular pattern wildcats use to camoflague. 
     data-title="Atauah the messiah"
     data-description="He's our only Hope."
     loading="lazy">
-```html
+
     </section>
 
     </section>
@@ -243,68 +242,61 @@ The tights were reminiscent of the circular pattern wildcats use to camoflague. 
       </a>
     </div>
 
-  </main>
+
 
   <!-- Gallery JavaScript -->
   <script>
-    document.addEventListener("DOMContentLoaded", function () {
+  document.addEventListener("DOMContentLoaded", function () {
 
-      const lightbox =
-        document.getElementById("image-lightbox");
+    const lightbox = document.getElementById("image-lightbox");
+    const galleryContainer = document.getElementById("lightbox-gallery");
+    const closeButton = document.querySelector(".lightbox-close");
 
-      const galleryContainer =
-        document.getElementById("lightbox-gallery");
-
-      const closeButton =
-        document.querySelector(".lightbox-close");
-
-      const galleryImages = Array.from(
+    const galleryImages = Array.from(
         document.querySelectorAll(".axis-image-row img")
-      );
+    );
 
-      if (
-        !lightbox ||
-        !galleryContainer ||
-        !closeButton ||
-        galleryImages.length === 0
-      ) {
+    if (!lightbox || !galleryContainer || !closeButton) {
+        console.error("Lightbox HTML elements could not be found.");
         return;
-      }
+    }
 
-      let previousFocus = null;
+    let previousFocus = null;
 
-      // Open all images belonging to the selected gallery
-      function openGallery(group) {
+    // Give every image a consistent gallery key
+    function getGalleryKey(img, index) {
+        return img.dataset.gallery || "single-" + index;
+    }
 
-        const images = galleryImages.filter(function (img) {
-          return (img.dataset.gallery || img.dataset.title || img.src) === group;
+    // Open the selected gallery
+    function openGallery(group) {
+
+        const images = galleryImages.filter(function (img, index) {
+            return getGalleryKey(img, index) === group;
         });
 
         galleryContainer.innerHTML = "";
 
         images.forEach(function (img) {
 
-          const item = document.createElement("div");
-          item.className = "lightbox-gallery-item";
+            const item = document.createElement("div");
+            item.className = "lightbox-gallery-item";
 
-          const image = document.createElement("img");
-          image.src = img.src;
-          image.alt = img.alt;
+            const image = document.createElement("img");
+            image.src = img.getAttribute("src");
+            image.alt = img.alt;
 
-          const title = document.createElement("h2");
-          title.textContent =
-            img.dataset.title || img.alt;
+            const title = document.createElement("h2");
+            title.textContent = img.dataset.title || img.alt;
 
-          const description = document.createElement("p");
-          description.textContent =
-            img.dataset.description || "";
+            const description = document.createElement("p");
+            description.textContent = img.dataset.description || "";
 
-          item.appendChild(image);
-          item.appendChild(title);
-          item.appendChild(description);
+            item.appendChild(image);
+            item.appendChild(title);
+            item.appendChild(description);
 
-          galleryContainer.appendChild(item);
-
+            galleryContainer.appendChild(item);
         });
 
         previousFocus = document.activeElement;
@@ -315,10 +307,10 @@ The tights were reminiscent of the circular pattern wildcats use to camoflague. 
         document.body.style.overflow = "hidden";
 
         closeButton.focus();
-      }
+    }
 
-      // Close the lightbox
-      function closeGallery() {
+    // Close the gallery
+    function closeGallery() {
 
         lightbox.classList.remove("open");
         lightbox.setAttribute("aria-hidden", "true");
@@ -328,74 +320,66 @@ The tights were reminiscent of the circular pattern wildcats use to camoflague. 
         document.body.style.overflow = "";
 
         if (previousFocus) {
-          previousFocus.focus();
+            previousFocus.focus();
         }
+    }
 
-      }
+    // Make visible thumbnails clickable
+    galleryImages.forEach(function (img, index) {
 
-      // Make visible thumbnails clickable
-      galleryImages.forEach(function (img, index) {
-
-        // Hidden images belong to a subgallery
-        // and should not appear separately on the page
         if (img.hidden) {
-          return;
+            return;
         }
 
-        const group =
-          img.dataset.gallery || "single-" + index;
+        const group = getGalleryKey(img, index);
 
         img.style.cursor = "pointer";
         img.setAttribute("tabindex", "0");
         img.setAttribute("role", "button");
 
-        img.setAttribute(
-          "aria-label",
-          "Open gallery: " + (img.dataset.title || img.alt)
-        );
-
         img.addEventListener("click", function () {
-          openGallery(group);
+            openGallery(group);
         });
 
         img.addEventListener("keydown", function (event) {
 
-          if (event.key === "Enter" || event.key === " ") {
-            event.preventDefault();
-            openGallery(group);
-          }
-
+            if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                openGallery(group);
+            }
         });
-
-      });
-
-      // Close button
-      closeButton.addEventListener("click", closeGallery);
-
-      // Close when clicking the dark background
-      lightbox.addEventListener("click", function (event) {
-
-        if (event.target === lightbox) {
-          closeGallery();
-        }
-
-      });
-
-      // Escape key closes the gallery
-      document.addEventListener("keydown", function (event) {
-
-        if (!lightbox.classList.contains("open")) {
-          return;
-        }
-
-        if (event.key === "Escape") {
-          closeGallery();
-        }
-
-      });
-
     });
+
+    // Close button
+    closeButton.addEventListener("click", closeGallery);
+
+    // Close when clicking the dark background
+    lightbox.addEventListener("click", function (event) {
+        if (event.target === lightbox) {
+            closeGallery();
+        }
+    });
+
+    // Close with Escape
+    document.addEventListener("keydown", function (event) {
+        if (
+            lightbox.classList.contains("open") &&
+            event.key === "Escape"
+        ) {
+            closeGallery();
+        }
+    });
+
+});
   </script>
 
   </body>
+    </main>
 </html>
+
+
+
+
+
+
+
