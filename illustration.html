@@ -211,38 +211,43 @@ The tights were reminiscent of the circular pattern wildcats use to camoflague. 
     </section>
 
     <!-- Image lightbox -->
-    <div
-      id="image-lightbox"
-      class="image-lightbox"
-      aria-hidden="true"
-      role="dialog"
-      aria-modal="true"
-      aria-label="Image gallery">
+   
+<!-- Image lightbox -->
+<div
+    id="image-lightbox"
+    class="image-lightbox"
+    aria-hidden="true"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Image gallery">
 
-      <button
+    <button
         type="button"
         class="lightbox-close"
         aria-label="Close gallery">
         &times;
-      </button>
+    </button>
 
-      <div
+    <button
+        type="button"
+        class="lightbox-arrow lightbox-prev"
+        aria-label="Previous gallery">
+        &#10094;
+    </button>
+
+    <button
+        type="button"
+        class="lightbox-arrow lightbox-next"
+        aria-label="Next gallery">
+        &#10095;
+    </button>
+
+    <div
         id="lightbox-gallery"
         class="lightbox-gallery">
-      </div>
-
     </div>
 
-    <!-- Back link -->
-    <div class="back">
-      <a
-        href="index.html"
-        onclick="if (document.referrer && new URL(document.referrer).origin === location.origin) { history.back(); return false; }">
-        ← Back
-      </a>
-    </div>
-
-
+</div>
 
   <!-- Gallery JavaScript -->
   <script>
