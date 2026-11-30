@@ -96,14 +96,24 @@ The true face of humanity is difficult to stomach. The angels have to plead for 
     loading="lazy">
 
 
-  <img
-    src="drawing%20things/CharliesRat.PNG"
-    alt="The Rat I drew"
-    data-title="Tattoo Commission"
-    data-description="Intended for the forearm."
-    loading="lazy">
+<img
+  src="drawing%20things/CharliesRat.PNG"
+  alt="Tattoo commission"
+  data-title="Tattoo Commission"
+  data-description="Intended for the forearm."
+  data-gallery="tattoo-commission">
 
+<img
+  src="drawing%20things/CharliesRat.PNG"
+  data-title="Tattoo Detail 2"
+  data-gallery="tattoo-commission"
+  hidden>
 
+<img
+  src="drawing%20things/CharliesRat.PNG"
+  data-title="Tattoo Detail 2"
+  data-gallery="tattoo-commission"
+  hidden>
 
   <img
     src="drawing%20things/Haidra_comm2.png"
@@ -256,145 +266,195 @@ The tights were reminiscent of the circular pattern wildcats use to camoflague. 
 
   </main>
 
-  <!-- Gallery JavaScript -->
-  <script>
-    document.addEventListener("DOMContentLoaded", function () {
+  
+<!-- Gallery JavaScript -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
 
-      const lightbox = document.getElementById("image-lightbox");
-      const lightboxImage = document.getElementById("lightbox-image");
-      const lightboxTitle = document.getElementById("lightbox-title");
-      const lightboxDescription = document.getElementById("lightbox-description");
-      const closeButton = document.querySelector(".lightbox-close");
-      const previousButton = document.querySelector(".lightbox-prev");
-      const nextButton = document.querySelector(".lightbox-next");
+  const lightbox = document.getElementById("image-lightbox");
+  const lightboxImage = document.getElementById("lightbox-image");
+  const lightboxTitle = document.getElementById("lightbox-title");
+  const lightboxDescription = document.getElementById("lightbox-description");
 
-      const galleryImages = Array.from(
-        document.querySelectorAll(".axis-image-row img")
-      );
+  const closeButton = document.querySelector(".lightbox-close");
+  const previousButton = document.querySelector(".lightbox-prev");
+  const nextButton = document.querySelector(".lightbox-next");
 
-      if (
-        !lightbox ||
-        !lightboxImage ||
-        !lightboxTitle ||
-        !lightboxDescription ||
-        !closeButton ||
-        !previousButton ||
-        !nextButton ||
-        galleryImages.length === 0
-      ) {
-        return;
-      }
+  // Collect every image, including hidden images
+  const allImages = Array.from(
+    document.querySelectorAll(".axis-image-row img")
+  );
 
-      let currentIndex = 0;
-      let previousFocus = null;
+  // Create separate image groups
+  const galleries = {};
 
-      function showImage(index) {
-        currentIndex =
-          (index + galleryImages.length) % galleryImages.length;
+  allImages.forEach(function (img, index) {
 
-        const img = galleryImages[currentIndex];
+    const group = img.dataset.gallery || "single-" + index;
 
-        lightboxImage.src = img.src;
-        lightboxImage.alt = img.alt;
+    if (!galleries[group]) {
+      galleries[group] = [];
+    }
 
-        lightboxTitle.textContent =
-          img.dataset.title || img.alt;
+    galleries[group].push(img);
 
-        lightboxDescription.textContent =
-          img.dataset.description || "";
+  });
 
-        lightbox.setAttribute(
-          "aria-label",
-          (img.dataset.title || img.alt) +
-          ", image " + (currentIndex + 1) +
-          " of " + galleryImages.length
-        );
-      }
+  let currentGallery = [];
+  let currentIndex = 0;
+  let previousFocus = null;
 
-      function openLightbox(index) {
-        previousFocus = document.activeElement;
+  // Display selected image
+  function showImage(index) {
 
-        showImage(index);
+    currentIndex =
+      (index + currentGallery.length) % currentGallery.length;
 
-        lightbox.classList.add("open");
-        lightbox.setAttribute("aria-hidden", "false");
-        document.body.style.overflow = "hidden";
+    const img = currentGallery[currentIndex];
 
-        closeButton.focus();
-      }
+    lightboxImage.src = img.src;
+    lightboxImage.alt = img.alt;
 
-      function closeLightbox() {
-        lightbox.classList.remove("open");
-        lightbox.setAttribute("aria-hidden", "true");
+    lightboxTitle.textContent =
+      img.dataset.title || img.alt;
 
-        lightboxImage.src = "";
-        document.body.style.overflow = "";
+    lightboxDescription.textContent =
+      img.dataset.description || "";
 
-        if (previousFocus) {
-          previousFocus.focus();
-        }
-      }
+    lightbox.setAttribute(
+      "aria-label",
+      (img.dataset.title || img.alt) +
+      ", image " + (currentIndex + 1) +
+      " of " + currentGallery.length
+    );
 
-      galleryImages.forEach(function (img, index) {
-        img.style.cursor = "pointer";
-        img.setAttribute("tabindex", "0");
-        img.setAttribute("role", "button");
+  }
 
-        img.setAttribute(
-          "aria-label",
-          "View " + (img.dataset.title || img.alt)
-        );
+  // Open a particular gallery
+  function openLightbox(group, index = 0) {
 
-        img.addEventListener("click", function () {
-          openLightbox(index);
-        });
+    currentGallery = galleries[group];
 
-        img.addEventListener("keydown", function (event) {
-          if (event.key === "Enter" || event.key === " ") {
-            event.preventDefault();
-            openLightbox(index);
-          }
-        });
-      });
+    currentIndex = index;
 
-      closeButton.addEventListener("click", closeLightbox);
+    previousFocus = document.activeElement;
 
-      previousButton.addEventListener("click", function () {
-        showImage(currentIndex - 1);
-      });
+    showImage(index);
 
-      nextButton.addEventListener("click", function () {
-        showImage(currentIndex + 1);
-      });
+    lightbox.classList.add("open");
+    lightbox.setAttribute("aria-hidden", "false");
 
-      lightbox.addEventListener("click", function (event) {
-        if (event.target === lightbox) {
-          closeLightbox();
-        }
-      });
+    document.body.style.overflow = "hidden";
 
-      document.addEventListener("keydown", function (event) {
-        if (!lightbox.classList.contains("open")) {
-          return;
-        }
+    closeButton.focus();
 
-        if (event.key === "ArrowRight") {
-          event.preventDefault();
-          showImage(currentIndex + 1);
-        }
+  }
 
-        if (event.key === "ArrowLeft") {
-          event.preventDefault();
-          showImage(currentIndex - 1);
-        }
+  // Close lightbox
+  function closeLightbox() {
 
-        if (event.key === "Escape") {
-          closeLightbox();
-        }
-      });
+    lightbox.classList.remove("open");
+
+    lightbox.setAttribute("aria-hidden", "true");
+
+    lightboxImage.src = "";
+
+    document.body.style.overflow = "";
+
+    if (previousFocus) {
+      previousFocus.focus();
+    }
+
+  }
+
+  // Only visible images open the lightbox
+  allImages.forEach(function (img, index) {
+
+    if (img.hidden) return;
+
+    const group = img.dataset.gallery || "single-" + index;
+
+    img.style.cursor = "pointer";
+    img.setAttribute("tabindex", "0");
+    img.setAttribute("role", "button");
+
+    img.addEventListener("click", function () {
+
+      openLightbox(group);
 
     });
-  </script>
+
+    img.addEventListener("keydown", function (event) {
+
+      if (event.key === "Enter" || event.key === " ") {
+
+        event.preventDefault();
+
+        openLightbox(group);
+
+      }
+
+    });
+
+  });
+
+  // Previous image
+  previousButton.addEventListener("click", function () {
+
+    showImage(currentIndex - 1);
+
+  });
+
+  // Next image
+  nextButton.addEventListener("click", function () {
+
+    showImage(currentIndex + 1);
+
+  });
+
+  // Close button
+  closeButton.addEventListener("click", closeLightbox);
+
+  // Close when clicking outside the image
+  lightbox.addEventListener("click", function (event) {
+
+    if (event.target === lightbox) {
+      closeLightbox();
+    }
+
+  });
+
+  // Keyboard navigation
+  document.addEventListener("keydown", function (event) {
+
+    if (!lightbox.classList.contains("open")) return;
+
+    if (event.key === "ArrowRight") {
+
+      event.preventDefault();
+
+      showImage(currentIndex + 1);
+
+    }
+
+    if (event.key === "ArrowLeft") {
+
+      event.preventDefault();
+
+      showImage(currentIndex - 1);
+
+    }
+
+    if (event.key === "Escape") {
+
+      closeLightbox();
+
+    }
+
+  });
+
+});
+</script>
 
 
 
