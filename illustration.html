@@ -117,7 +117,8 @@
     src="drawing%20things/Haidra_comm2.png"
     alt="Haidra artwork"
     data-title="The Witch of Heart."
-    data-description="A Stellar bastion of all deadly sin."
+    data-description="An ecclesiastical
+    bastion of all deadly sin."
     loading="lazy">
 
 <img
@@ -251,33 +252,63 @@ The tights were reminiscent of the circular pattern wildcats use to camoflague. 
 
   <!-- Gallery JavaScript -->
   <script>
-  document.addEventListener("DOMContentLoaded", function () {
+
+document.addEventListener("DOMContentLoaded", function () {
 
     const lightbox = document.getElementById("image-lightbox");
     const galleryContainer = document.getElementById("lightbox-gallery");
     const closeButton = document.querySelector(".lightbox-close");
+    const previousButton = document.querySelector(".lightbox-prev");
+    const nextButton = document.querySelector(".lightbox-next");
 
     const galleryImages = Array.from(
         document.querySelectorAll(".axis-image-row img")
     );
 
-    if (!lightbox || !galleryContainer || !closeButton) {
-        console.error("Lightbox HTML elements could not be found.");
+    if (
+        !lightbox ||
+        !galleryContainer ||
+        !closeButton ||
+        !previousButton ||
+        !nextButton
+    ) {
+        console.error("One or more lightbox elements could not be found.");
         return;
     }
 
     let previousFocus = null;
+    let currentGalleryIndex = 0;
 
-    // Give every image a consistent gallery key
+    // Give each image a gallery key.
+    // Images sharing data-gallery belong to the same gallery.
     function getGalleryKey(img, index) {
         return img.dataset.gallery || "single-" + index;
     }
 
-    // Open the selected gallery
-    function openGallery(group) {
+    // Build a list of unique galleries, including hidden grouped images.
+    const galleryKeys = [];
 
-        const images = galleryImages.filter(function (img, index) {
-            return getGalleryKey(img, index) === group;
+    galleryImages.forEach(function (img, index) {
+        const key = getGalleryKey(img, index);
+
+        if (!galleryKeys.includes(key)) {
+            galleryKeys.push(key);
+        }
+    });
+
+    // Display all images belonging to the selected gallery.
+    function showGallery(index) {
+
+        if (galleryKeys.length === 0) return;
+
+        // Wrap around at the beginning and end.
+        currentGalleryIndex =
+            (index + galleryKeys.length) % galleryKeys.length;
+
+        const selectedKey = galleryKeys[currentGalleryIndex];
+
+        const images = galleryImages.filter(function (img, imageIndex) {
+            return getGalleryKey(img, imageIndex) === selectedKey;
         });
 
         galleryContainer.innerHTML = "";
@@ -304,7 +335,26 @@ The tights were reminiscent of the circular pattern wildcats use to camoflague. 
             galleryContainer.appendChild(item);
         });
 
+        // Only show navigation if there is more than one gallery.
+        const hasMultipleGalleries = galleryKeys.length > 1;
+
+        previousButton.style.display =
+            hasMultipleGalleries ? "flex" : "none";
+
+        nextButton.style.display =
+            hasMultipleGalleries ? "flex" : "none";
+    }
+
+    // Open a gallery.
+    function openGallery(key) {
+
+        const index = galleryKeys.indexOf(key);
+
+        if (index === -1) return;
+
         previousFocus = document.activeElement;
+
+        showGallery(index);
 
         lightbox.classList.add("open");
         lightbox.setAttribute("aria-hidden", "false");
@@ -314,7 +364,7 @@ The tights were reminiscent of the circular pattern wildcats use to camoflague. 
         closeButton.focus();
     }
 
-    // Close the gallery
+    // Close the lightbox.
     function closeGallery() {
 
         lightbox.classList.remove("open");
@@ -329,54 +379,77 @@ The tights were reminiscent of the circular pattern wildcats use to camoflague. 
         }
     }
 
-    // Make visible thumbnails clickable
+    // Make visible thumbnails clickable.
     galleryImages.forEach(function (img, index) {
 
-        if (img.hidden) {
-            return;
-        }
+        if (img.hidden) return;
 
-        const group = getGalleryKey(img, index);
+        const key = getGalleryKey(img, index);
 
         img.style.cursor = "pointer";
         img.setAttribute("tabindex", "0");
         img.setAttribute("role", "button");
 
         img.addEventListener("click", function () {
-            openGallery(group);
+            openGallery(key);
         });
 
         img.addEventListener("keydown", function (event) {
 
             if (event.key === "Enter" || event.key === " ") {
                 event.preventDefault();
-                openGallery(group);
+                openGallery(key);
             }
         });
     });
 
-    // Close button
-    closeButton.addEventListener("click", closeGallery);
+    // Previous button.
+    previousButton.addEventListener("click", function (event) {
+        event.stopPropagation();
+        showGallery(currentGalleryIndex - 1);
+    });
 
-    // Close when clicking the dark background
+    // Next button.
+    nextButton.addEventListener("click", function (event) {
+        event.stopPropagation();
+        showGallery(currentGalleryIndex + 1);
+    });
+
+    // Close button.
+    closeButton.addEventListener("click", function (event) {
+        event.stopPropagation();
+        closeGallery();
+    });
+
+    // Close when clicking the dark background.
     lightbox.addEventListener("click", function (event) {
         if (event.target === lightbox) {
             closeGallery();
         }
     });
 
-    // Close with Escape
+    // Keyboard controls.
     document.addEventListener("keydown", function (event) {
-        if (
-            lightbox.classList.contains("open") &&
-            event.key === "Escape"
-        ) {
+
+        if (!lightbox.classList.contains("open")) return;
+
+        if (event.key === "Escape") {
             closeGallery();
+        }
+
+        if (event.key === "ArrowLeft" && galleryKeys.length > 1) {
+            event.preventDefault();
+            showGallery(currentGalleryIndex - 1);
+        }
+
+        if (event.key === "ArrowRight" && galleryKeys.length > 1) {
+            event.preventDefault();
+            showGallery(currentGalleryIndex + 1);
         }
     });
 
 });
-  </script>
+</script>
 
   </body>
     </main>
