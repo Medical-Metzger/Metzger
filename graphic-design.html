@@ -124,6 +124,22 @@
   loading="lazy">
 
   
+<img
+    src="drawing%20things/y3k_girls.PNG"
+    alt="Y3K Girls"
+    data-gallery="ghouls-club-promotion"
+    data-title="Character Design for Nightlife Promotion"
+    data-description="Assets commissioned by @Ghoulsclubuk."
+    loading="lazy">
+
+<img
+    src="drawing%20things/No_scope_poster_by_Ghouls_Club_uk.jpg"
+    alt="No Scope"
+    data-gallery="ghouls-club-promotion"
+    data-title="No Scope Poster Design by Ghouls Club UK"
+    data-description="My illustrations were used to promote a themed nightlife event."
+    loading="lazy"
+    hidden>
 
 
 
@@ -152,225 +168,255 @@
 
 
 
-    </section>
+       
 
     <!-- Image lightbox -->
-    <div
-      id="image-lightbox"
-      class="image-lightbox"
-      aria-hidden="true"
-      role="dialog"
-      aria-modal="true"
-      aria-label="Image details">
+   
+<!-- Image lightbox -->
+<div
+    id="image-lightbox"
+    class="image-lightbox"
+    aria-hidden="true"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Image gallery">
 
-      <button
+    <button
         type="button"
         class="lightbox-close"
-        aria-label="Close image">
+        aria-label="Close gallery">
         &times;
-      </button>
+    </button>
 
-      <button
+    <button
         type="button"
         class="lightbox-arrow lightbox-prev"
-        aria-label="Previous image">
+        aria-label="Previous gallery">
         &#10094;
-      </button>
+    </button>
 
-      <button
+    <button
         type="button"
         class="lightbox-arrow lightbox-next"
-        aria-label="Next image">
+        aria-label="Next gallery">
         &#10095;
-      </button>
+    </button>
 
-      <div class="lightbox-content">
-        <img id="lightbox-image" src="" alt="">
-        <h2 id="lightbox-title"></h2>
-        <p id="lightbox-description"></p>
-      </div>
-
+    <div
+        id="lightbox-gallery"
+        class="lightbox-gallery">
     </div>
 
-
-
-
-    <!-- Back link -->
-    <div class="back">
-      <a
-        href="index.html"
-        onclick="if (document.referrer && new URL(document.referrer).origin === location.origin) { history.back(); return false; }">
-        ← Back
-      </a>
-    </div>
-
-  </main>
+</div>
 
   <!-- Gallery JavaScript -->
   <script>
-    document.addEventListener("DOMContentLoaded", function () {
 
-      const lightbox = document.getElementById("image-lightbox");
-      const lightboxImage = document.getElementById("lightbox-image");
-      const lightboxTitle = document.getElementById("lightbox-title");
-      const lightboxDescription = document.getElementById("lightbox-description");
-      const closeButton = document.querySelector(".lightbox-close");
-      const previousButton = document.querySelector(".lightbox-prev");
-      const nextButton = document.querySelector(".lightbox-next");
+document.addEventListener("DOMContentLoaded", function () {
 
-      const galleryImages = Array.from(
+    const lightbox = document.getElementById("image-lightbox");
+    const galleryContainer = document.getElementById("lightbox-gallery");
+    const closeButton = document.querySelector(".lightbox-close");
+    const previousButton = document.querySelector(".lightbox-prev");
+    const nextButton = document.querySelector(".lightbox-next");
+
+    const galleryImages = Array.from(
         document.querySelectorAll(".axis-image-row img")
-      );
+    );
 
-      if (
+    if (
         !lightbox ||
-        !lightboxImage ||
-        !lightboxTitle ||
-        !lightboxDescription ||
+        !galleryContainer ||
         !closeButton ||
         !previousButton ||
-        !nextButton ||
-        galleryImages.length === 0
-      ) {
+        !nextButton
+    ) {
+        console.error("One or more lightbox elements could not be found.");
         return;
-      }
+    }
 
-      let currentIndex = 0;
-      let previousFocus = null;
+    let previousFocus = null;
+    let currentGalleryIndex = 0;
 
-      function showImage(index) {
-        currentIndex =
-          (index + galleryImages.length) % galleryImages.length;
+    // Give each image a gallery key.
+    // Images sharing data-gallery belong to the same gallery.
+    function getGalleryKey(img, index) {
+        return img.dataset.gallery || "single-" + index;
+    }
 
-        const img = galleryImages[currentIndex];
+    // Build a list of unique galleries, including hidden grouped images.
+    const galleryKeys = [];
 
-        lightboxImage.src = img.src;
-        lightboxImage.alt = img.alt;
+    galleryImages.forEach(function (img, index) {
+        const key = getGalleryKey(img, index);
 
-        lightboxTitle.textContent =
-          img.dataset.title || img.alt;
+        if (!galleryKeys.includes(key)) {
+            galleryKeys.push(key);
+        }
+    });
 
-        lightboxDescription.textContent =
-          img.dataset.description || "";
+    // Display all images belonging to the selected gallery.
+    function showGallery(index) {
 
-        lightbox.setAttribute(
-          "aria-label",
-          (img.dataset.title || img.alt) +
-          ", image " + (currentIndex + 1) +
-          " of " + galleryImages.length
-        );
-      }
+        if (galleryKeys.length === 0) return;
 
-      function openLightbox(index) {
+        // Wrap around at the beginning and end.
+        currentGalleryIndex =
+            (index + galleryKeys.length) % galleryKeys.length;
+
+        const selectedKey = galleryKeys[currentGalleryIndex];
+
+        const images = galleryImages.filter(function (img, imageIndex) {
+            return getGalleryKey(img, imageIndex) === selectedKey;
+        });
+
+        galleryContainer.innerHTML = "";
+
+        images.forEach(function (img) {
+
+            const item = document.createElement("div");
+            item.className = "lightbox-gallery-item";
+
+            const image = document.createElement("img");
+            image.src = img.getAttribute("src");
+            image.alt = img.alt;
+
+            const title = document.createElement("h2");
+            title.textContent = img.dataset.title || img.alt;
+
+            const description = document.createElement("p");
+            description.textContent = img.dataset.description || "";
+
+            item.appendChild(image);
+            item.appendChild(title);
+            item.appendChild(description);
+
+            galleryContainer.appendChild(item);
+        });
+
+        // Only show navigation if there is more than one gallery.
+        const hasMultipleGalleries = galleryKeys.length > 1;
+
+        previousButton.style.display =
+            hasMultipleGalleries ? "flex" : "none";
+
+        nextButton.style.display =
+            hasMultipleGalleries ? "flex" : "none";
+    }
+
+    // Open a gallery.
+    function openGallery(key) {
+
+        const index = galleryKeys.indexOf(key);
+
+        if (index === -1) return;
+
         previousFocus = document.activeElement;
 
-        showImage(index);
+        showGallery(index);
 
         lightbox.classList.add("open");
         lightbox.setAttribute("aria-hidden", "false");
+
         document.body.style.overflow = "hidden";
 
         closeButton.focus();
-      }
+    }
 
-      function closeLightbox() {
+    // Close the lightbox.
+    function closeGallery() {
+
         lightbox.classList.remove("open");
         lightbox.setAttribute("aria-hidden", "true");
 
-        lightboxImage.src = "";
+        galleryContainer.innerHTML = "";
+
         document.body.style.overflow = "";
 
         if (previousFocus) {
-          previousFocus.focus();
+            previousFocus.focus();
         }
-      }
+    }
 
-      galleryImages.forEach(function (img, index) {
+    // Make visible thumbnails clickable.
+    galleryImages.forEach(function (img, index) {
+
+        if (img.hidden) return;
+
+        const key = getGalleryKey(img, index);
+
         img.style.cursor = "pointer";
         img.setAttribute("tabindex", "0");
         img.setAttribute("role", "button");
 
-        img.setAttribute(
-          "aria-label",
-          "View " + (img.dataset.title || img.alt)
-        );
-
         img.addEventListener("click", function () {
-          openLightbox(index);
+            openGallery(key);
         });
 
         img.addEventListener("keydown", function (event) {
-          if (event.key === "Enter" || event.key === " ") {
-            event.preventDefault();
-            openLightbox(index);
-          }
+
+            if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                openGallery(key);
+            }
         });
-      });
+    });
 
-      closeButton.addEventListener("click", closeLightbox);
+    // Previous button.
+    previousButton.addEventListener("click", function (event) {
+        event.stopPropagation();
+        showGallery(currentGalleryIndex - 1);
+    });
 
-      previousButton.addEventListener("click", function () {
-        showImage(currentIndex - 1);
-      });
+    // Next button.
+    nextButton.addEventListener("click", function (event) {
+        event.stopPropagation();
+        showGallery(currentGalleryIndex + 1);
+    });
 
-      nextButton.addEventListener("click", function () {
-        showImage(currentIndex + 1);
-      });
+    // Close button.
+    closeButton.addEventListener("click", function (event) {
+        event.stopPropagation();
+        closeGallery();
+    });
 
-      lightbox.addEventListener("click", function (event) {
+    // Close when clicking the dark background.
+    lightbox.addEventListener("click", function (event) {
         if (event.target === lightbox) {
-          closeLightbox();
+            closeGallery();
         }
-      });
+    });
 
-      document.addEventListener("keydown", function (event) {
-        if (!lightbox.classList.contains("open")) {
-          return;
-        }
+    // Keyboard controls.
+    document.addEventListener("keydown", function (event) {
 
-        if (event.key === "ArrowRight") {
-          event.preventDefault();
-          showImage(currentIndex + 1);
-        }
-
-        if (event.key === "ArrowLeft") {
-          event.preventDefault();
-          showImage(currentIndex - 1);
-        }
+        if (!lightbox.classList.contains("open")) return;
 
         if (event.key === "Escape") {
-          closeLightbox();
+            closeGallery();
         }
-      });
 
+        if (event.key === "ArrowLeft" && galleryKeys.length > 1) {
+            event.preventDefault();
+            showGallery(currentGalleryIndex - 1);
+        }
+
+        if (event.key === "ArrowRight" && galleryKeys.length > 1) {
+            event.preventDefault();
+            showGallery(currentGalleryIndex + 1);
+        }
     });
-  </script>
 
+});
+</script>
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-   
-
-    <div class="back"> <a href="index.html"
-        onclick="if (document.referrer && new URL(document.referrer).origin === location.origin) { history.back(); return false; }">←
-        Back</a> </div>
-
-
-  </main>
-</body>
-
+  </body>
+    </main>
 </html>
+
+
+
+
+
+
+
